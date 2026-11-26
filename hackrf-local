@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+case "${1-}" in
+    hackrf_info|hackrf_spiflash|hackrf_sweep|hackrf_transfer|dfu-util) ;;
+    *)
+        echo 'Usage: ./hackrf-local {hackrf_info|hackrf_spiflash|hackrf_sweep|hackrf_transfer|dfu-util} [args...]' >&2
+        exit 2
+        ;;
+esac
+if [[ ! -d "$base/.hackrf/current" ]]; then
+    echo 'Run ./setup.sh first.' >&2
+    exit 1
+fi
+root=$(realpath -- "$base/.hackrf/current")/root
+tool=$1
+shift
+export LD_LIBRARY_PATH="$root/usr/lib/x86_64-linux-gnu"
+exec "$root/usr/bin/$tool" "$@"
